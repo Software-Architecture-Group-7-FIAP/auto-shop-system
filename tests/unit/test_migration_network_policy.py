@@ -62,6 +62,7 @@ def test_database_policies_allow_backend_migration_and_seed_clients() -> None:
 
 
 def test_kube_state_metrics_policies_only_allow_newrelic_infrastructure_scraper() -> None:
+    # Label from nri-bundle 8.0.39 in HML: docs/deployment/evidence/k8s-pods.json
     policies = yaml.safe_load_all(NETWORK_POLICIES.read_text(encoding="utf-8"))
     policies_by_name = {policy["metadata"]["name"]: policy for policy in policies}
     ingress = policies_by_name["allow-kube-state-metrics-ingress"]
@@ -69,7 +70,7 @@ def test_kube_state_metrics_policies_only_allow_newrelic_infrastructure_scraper(
     scraper_selector = {"matchLabels": {"app.kubernetes.io/name": "newrelic-infrastructure"}}
 
     assert ingress["spec"]["ingress"][0]["from"] == [{"podSelector": scraper_selector}]
-    assert egress["spec"]["podSelector"] == scraper_selector["matchLabels"]
+    assert egress["spec"]["podSelector"] == scraper_selector
 
 
 def test_production_migration_overlay_enables_diagnostics() -> None:
