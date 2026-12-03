@@ -28,6 +28,21 @@ def test_kubernetes_and_terraform_publish_customer_identity_configuration():
     assert "service_order_event_bus_name não pode ficar vazio" in variables
 
 
+def test_production_jwks_url_uses_prd_stage_prefix_on_custom_domain():
+    production_overlay = (
+        ROOT / "k8s/overlays/production/foundation/configmap-patch.yaml"
+    ).read_text(encoding="utf-8")
+
+    assert (
+        'CUSTOMER_JWT_JWKS_URL: "https://api.oficina-workshop.com.br/prd/'
+        '.well-known/jwks.json"'
+    ) in production_overlay
+    assert (
+        'CUSTOMER_JWT_JWKS_URL: "https://api.oficina-workshop.com.br/.well-known/jwks.json"'
+        not in production_overlay
+    )
+
+
 def test_customer_identity_settings_are_configured_in_local_and_staging_overlays():
     local_overlay = (ROOT / "k8s/overlays/local/foundation/configmap-patch.yaml").read_text(
         encoding="utf-8"

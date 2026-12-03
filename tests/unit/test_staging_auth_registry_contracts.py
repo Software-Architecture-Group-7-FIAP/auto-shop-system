@@ -163,6 +163,16 @@ def test_customer_auth_overlays_share_issuer_and_select_stage_jwks() -> None:
     assert 'CUSTOMER_JWT_AUDIENCE: "auto-shop-api"' in production
 
 
+def test_api_gateway_custom_domain_maps_stage_prefixed_paths_for_jwks() -> None:
+    """JWKS is defined on the API, but custom domains reach each stage via base_path."""
+    domain = (ROOT / "infra/aws/domain.tf").read_text(encoding="utf-8")
+    gateway = (ROOT / "infra/aws/api_gateway.tf").read_text(encoding="utf-8")
+
+    assert 'resource "aws_api_gateway_base_path_mapping" "main"' in domain
+    assert "base_path   = each.key" in domain
+    assert 'resource "aws_api_gateway_method" "jwks_get"' in gateway
+
+
 def test_documented_ssm_jwt_contract_matches_published_parameters() -> None:
     adr = (
         ROOT
