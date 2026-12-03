@@ -839,7 +839,11 @@ def test_existing_dashboard_apply_replays_update_payload_locally():
                             "alerts": {
                                 "nrqlConditionsSearch": {
                                     "nrqlConditions": [
-                                        {"id": str(index), "name": condition["name"]}
+                                        {
+                                            "id": str(index),
+                                            "name": condition["name"],
+                                            "type": "STATIC",
+                                        }
                                         for index, condition in enumerate(
                                             alerts["conditions"], start=1
                                         )
